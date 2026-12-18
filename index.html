@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description" content="PromptVault — библиотека 265+ готовых промптов для ИИ: игры, сайты, боты, дизайн, учёба и бизнес. Доступ по коду.">
+ <title>PromptVault — Библиотека промптов для ИИ</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+ <style>
+    :root{
+      --bg:#f7f4ee; --surface:#fffdf9; --ink:#1c1a17; --ink-soft:#3d3931;
+      --muted:#736d62; --line:#e4ddd1; --line-strong:#cfc6b6;
+      --accent:#c2410c; --accent-soft:#f4e3d7;
+      --max:1140px;
+      --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+      --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(100% - 48px,var(--max));margin:0 auto}
+    .ambient,.grid-noise{display:none}
+    ::selection{background:var(--accent);color:#fff}
+
+    /* ---------- header ---------- */
+    .header{position:sticky;top:0;z-index:100;background:rgba(247,244,238,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:8px 0}
+    .brand{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:600;font-size:1.3rem;letter-spacing:-.01em}
+    .logo{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--font-display);font-size:.82rem;font-weight:600;letter-spacing:.02em;flex-shrink:0}
+    .logo svg{display:none}
+    .nav-links{display:flex;align-items:center;gap:32px;list-style:none;margin:0;padding:0;font-size:.9rem;font-weight:500;color:var(--muted)}
+    .nav-links a{position:relative;padding:4px 0;display:inline-block}
+    .nav-links a:hover{color:var(--ink)}
+    .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+    .nav-links a:hover::after{transform:scaleX(1)}
+    .nav-actions{display:flex;align-items:center;gap:14px}
+    .lang-switch{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-strong);border-radius:999px;padding:3px}
+    .lang-btn{background:transparent;border:0;color:var(--muted);padding:6px 11px;border-radius:999px;font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:all .18s ease}
+    .lang-btn.active{background:var(--ink);color:var(--bg)}
+    .lang-btn:hover:not(.active){color:var(--ink)}
+
+    /* ---------- buttons ---------- */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 26px;border-radius:999px;border:1px solid transparent;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,border-color .18s ease}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-primary:hover{background:#9a3412}
+    .btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+    .btn-ghost:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+    .btn-small{padding:9px 18px;font-size:.83rem}
+    .menu-toggle{display:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer;align-items:center;justify-content:center;font-size:1.1rem}
+
+    /* ---------- hero ---------- */
+    .hero{padding:96px 0 80px}
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:none;border-radius:0;color:var(--accent);font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:28px}
+    .dot{width:6px;height:6px;border-radius:0;background:var(--accent);box-shadow:none;animation:none}
+    h1{font-family:var(--font-display);font-size:clamp(2.4rem,5.2vw,4.2rem);line-height:1.05;letter-spacing:-.02em;font-weight:500;margin:0 0 26px}
+    .gradient-text{color:var(--accent);font-style:italic;background:none;-webkit-text-fill-color:currentColor;font-weight:500}
+    .hero p.lead{font-size:1.05rem;color:var(--muted);max-width:540px;margin:0 0 34px}
+    .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:12px 32px;font-size:.85rem;color:var(--muted)}
+    .meta-item{display:flex;align-items:center;gap:8px}
+    .meta-item .check{color:var(--accent);font-weight:700}
+
+    /* hero visual card */
+    .hero-visual{position:relative;max-width:680px}
+    .visual-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px;position:relative;box-shadow:none;transform:none}
+    .visual-card::before{display:none}
+    .visual-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:4px}
+    .visual-badge{display:inline-flex;padding:0;border-radius:0;background:none;border:0;color:var(--accent);font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    .visual-title{font-family:var(--font-display);font-size:1.4rem;font-weight:500;margin:16px 0 6px;letter-spacing:-.01em}
+    .visual-sub{color:var(--muted);font-size:.88rem;margin:0}
+    .mock-list{display:flex;flex-direction:column;margin-top:24px;border-top:1px solid var(--line)}
+    .mock-item{display:flex;align-items:center;gap:16px;padding:16px 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0}
+    .mock-icon{width:auto;height:auto;border-radius:0;display:block;background:none!important;color:var(--accent)!important;font-family:var(--font-display);font-size:.82rem;font-weight:600;flex-shrink:0;min-width:24px}
+    .mock-text{flex:1;min-width:0}
+    .mock-text strong{display:block;font-size:.92rem;font-weight:600;margin-bottom:1px}
+    .mock-text span{display:block;font-size:.8rem;color:var(--muted)}
+    .mock-check{color:var(--accent);font-size:.8rem;font-weight:600}
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+    .stat{padding:0 14px;background:none;border:0;border-radius:0;text-align:left}
+    .stat:first-child{padding-left:0}
+    .stat + .stat{border-left:1px solid var(--line)}
+    .stat-value{font-family:var(--font-display);font-size:1.4rem;font-weight:500;display:block;color:var(--ink)}
+    .stat-label{font-size:.7rem;color:var(--muted);margin-top:2px;display:block;letter-spacing:.02em}
+    .float-tag{position:absolute;right:-14px;bottom:-22px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;display:flex;align-items:center;gap:10px;animation:none;z-index:2;box-shadow:none}
+    .stars{color:#e9b44c;font-size:.66rem;letter-spacing:1px}
+    .ft-text strong{display:block;font-size:.78rem;font-weight:600}
+    .ft-text span{color:#b3ac9f;font-size:.7rem}
+
+    /* ---------- sections ---------- */
+    section{padding:88px 0}
+    .section-head{max-width:640px;margin-bottom:48px}
+    .section-head.center{margin-left:auto;margin-right:auto;text-align:center}
+    .tag{display:inline-block;color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px}
+    h2{font-family:var(--font-display);font-weight:500;font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px}
+    .section-head p{color:var(--muted);margin:0;font-size:1rem}
+    #benefits{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .features{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+    .feature-card{padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;border-radius:0;transition:background .18s ease}
+    .feature-card:hover{transform:none;background:var(--bg);border-color:var(--line)}
+    .feature-icon{width:auto;height:auto;border:0;background:none;border-radius:0;display:block;margin-bottom:16px;font-family:var(--font-display);font-size:.8rem;color:var(--accent);font-weight:600;letter-spacing:.08em}
+    .feature-card h3{font-family:var(--font-display);font-weight:500;font-size:1.12rem;margin:0 0 8px;letter-spacing:-.01em}
+    .feature-card p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.6}
+
+    /* ---------- product / access card ---------- */
+    .products{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+    .product-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:36px;display:flex;flex-direction:column;position:relative;transition:border-color .2s ease}
+    .product-card:hover{transform:none;border-color:var(--line-strong)}
+    .product-card.featured{border-color:var(--ink);box-shadow:none;background:var(--surface);max-width:720px;margin:0 auto;width:100%}
+    .popular-badge{position:absolute;top:18px;right:18px;padding:6px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    .plan-name{font-family:var(--font-display);font-weight:500;font-size:1.35rem;margin:0 0 6px;letter-spacing:-.01em}
+    .plan-desc{color:var(--muted);font-size:.9rem;margin:0 0 24px;min-height:0}
+    .price{display:flex;align-items:baseline;gap:8px;margin-bottom:24px;border-top:1px solid var(--line);padding-top:24px}
+    .price-value{font-family:var(--font-display);font-size:3rem;font-weight:500;letter-spacing:-.02em;line-height:1}
+    .price-unit{color:var(--muted);font-size:.9rem;padding-bottom:0;display:flex;align-items:center;gap:6px}
+    .plan-features{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-direction:column;gap:10px;flex:1}
+    .plan-features li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;color:var(--ink-soft)}
+    .plan-features .pf-check{color:var(--accent);font-weight:700;flex-shrink:0;margin-top:0}
+    .product-card .btn{width:100%;margin-top:auto}
+
+    /* ---------- steps ---------- */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+    .step{padding:32px 32px 0 0;background:none;border:0;border-radius:0}
+    .step + .step{border-left:1px solid var(--line);padding-left:32px}
+    .step-num{width:auto;height:auto;border:0;background:none;border-radius:0;display:block;font-family:var(--font-display);color:var(--accent);font-size:.9rem;font-weight:600;margin-bottom:14px}
+    .step h3{font-family:var(--font-display);font-weight:500;font-size:1.18rem;margin:0 0 8px}
+    .step p{margin:0;color:var(--muted);font-size:.9rem}
+
+    /* ---------- reviews ---------- */
+    .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    .review{padding:28px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+    .review-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+    .reviewer{display:flex;align-items:center;gap:12px}
+    .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:.85rem;font-family:var(--font-display)}
+    .av1{background:#efe4d8;color:#9a3412}.av2{background:#e3e8de;color:#3f6212}.av3{background:#e8e2ef;color:#5b21b6}
+    .reviewer strong{display:block;font-size:.88rem;font-weight:600}
+    .reviewer span{display:block;font-size:.76rem;color:var(--muted)}
+    .review-stars{color:var(--accent);font-size:.7rem;letter-spacing:1px}
+    .review p{margin:0;color:var(--ink-soft);font-size:.9rem}
+
+    /* ---------- access gate ---------- */
+    .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .setup-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px}
+    .setup-card h3{font-family:var(--font-display);font-weight:500;font-size:1.2rem;margin:0 0 10px}
+    .setup-card p,.setup-card li{color:var(--muted);font-size:.9rem}
+    .setup-card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+    .setup-card code.inline{background:var(--bg);padding:2px 7px;border-radius:6px;color:var(--ink);font-size:.88em;border:1px solid var(--line)}
+    #accessCodeInput,#promptSearch{background:#fff!important;border:1px solid var(--line-strong)!important;color:var(--ink)!important;border-radius:8px!important;font-family:var(--font-body)!important}
+    #accessCodeInput:focus,#promptSearch:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)!important}
+    #libraryApp .btn-small{border-radius:999px}
+
+    /* ---------- faq ---------- */
+    .faq-list{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+    .faq-item{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden}
+    .faq-q{width:100%;text-align:left;background:transparent;border:0;color:var(--ink);padding:22px 4px;font:inherit;font-family:var(--font-display);font-size:1.06rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .faq-q:hover{background:none}
+    .faq-icon{width:auto;height:auto;border-radius:0;background:none;display:grid;place-items:center;flex-shrink:0;transition:transform .2s ease;font-size:1.2rem;color:var(--accent)}
+    .faq-item.open .faq-icon{transform:rotate(45deg)}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease}
+    .faq-a-inner{padding:0 4px 22px;color:var(--muted);font-size:.9rem;line-height:1.7}
+    .faq-item.open .faq-a{max-height:340px}
+
+    /* ---------- cta ---------- */
+    .cta-box{background:var(--ink);color:var(--bg);border:0;border-radius:20px;padding:64px 32px;text-align:center;position:relative;overflow:hidden}
+    .cta-box::before{display:none}
+    .cta-box h2{color:var(--bg);max-width:640px;margin-left:auto;margin-right:auto}
+    .cta-box p{color:#b3ac9f;max-width:560px;margin:0 auto 30px;font-size:1rem}
+    .cta-box .btn-primary{background:var(--accent);color:#fff}
+    .cta-box .btn-primary:hover{background:#9a3412}
+    .cta-note{margin-top:18px;font-size:.78rem;color:#8f887b}
+
+    /* ---------- footer ---------- */
+    .footer{padding:40px 0;border-top:1px solid var(--line);color:var(--muted);background:var(--bg)}
+    .footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .footer .brand{font-size:1.1rem}
+    .footer .logo{width:32px;height:32px;font-size:.7rem}
+    .footer-links{display:flex;gap:24px;flex-wrap:wrap;font-size:.85rem}
+    .footer-links a:hover{color:var(--ink)}
+    .footer-copy{font-size:.78rem}
+
+    /* ---------- library ---------- */
+    .prompt-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+    .prompt-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+    .prompt-cat{font-size:.68rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+    .prompt-num{font-size:.7rem;color:var(--muted)}
+    .prompt-text{margin:0;color:var(--ink-soft);font-size:.88rem;white-space:pre-wrap}
+    .copy-prompt{margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--ink);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .18s ease}
+    .copy-prompt:hover{background:var(--ink);color:var(--bg)}
+    .tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line-strong);background:none;color:var(--muted);font:inherit;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .18s ease}
+    .tab:hover{color:var(--ink);border-color:var(--ink)}
+    .tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+    /* ---------- responsive ---------- */
+    @media (max-width:1020px){
+      .hero-grid{grid-template-columns:1fr;gap:48px}
+      .visual-card{max-width:640px;transform:none}
+      .features{grid-template-columns:repeat(2,1fr)}
+      .reviews{grid-template-columns:1fr}
+      .setup-grid{grid-template-columns:1fr}
+      .steps{grid-template-columns:1fr}
+      .step{padding:28px 0}
+      .step + .step{border-left:0;border-top:1px solid var(--line);padding-left:0}
+      .products{grid-template-columns:1fr}
+    }
+    @media (max-width:760px){
+      .menu-toggle{display:inline-flex}
+      .nav-links{display:none;position:absolute;top:calc(100% + 10px);left:20px;right:20px;flex-direction:column;align-items:stretch;gap:0;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+      .nav-links.open{display:flex}
+      .nav-links li a{display:block;padding:12px 10px}
+      .nav-actions .btn-header-buy{display:none}
+      .hero{padding:56px 0 48px}
+      section{padding:64px 0}
+      .features{grid-template-columns:1fr}
+      .stats-row{grid-template-columns:1fr;gap:16px}
+      .stat{padding:0}
+      .stat + .stat{border-left:0;border-top:1px solid var(--line);padding-top:16px}
+      .float-tag{position:static;margin-top:20px;display:inline-flex}
+      .product-card.featured{padding:28px}
+      .product-card{padding:28px}
+      .footer-row{flex-direction:column;align-items:flex-start}
+      #promptList{grid-template-columns:1fr !important}
+    }
+    @media (max-width:480px){
+      .brand{font-size:1.05rem;gap:8px}
+      .logo{width:32px;height:32px;font-size:.68rem}
+      .nav{gap:10px}
+      .nav-actions{gap:8px}
+      .lang-switch{padding:2px}
+      .lang-btn{padding:5px 8px;font-size:.7rem}
+      .menu-toggle{width:38px;height:38px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    }
+  </style>
+</head>
+<body>
+ <div class="ambient"></div>
+ <div class="grid-noise"></div>
+ <header class="header">
+  <div class="container nav">
+   <a class="brand" href="#top" aria-label="PromptVault home">
+    <span class="logo" aria-hidden="true">PV</span>
+    <span>PromptVault</span>
+   </a>
+   <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks">☰</button>
+   <ul class="nav-links" id="navLinks">
+    <li><a href="#benefits" data-i18n="nav_benefits">Преимущества</a></li>
+    
+    <li><a href="#how" data-i18n="nav_how">Как это работает</a></li>
+    <li><a href="#library">Библиотека</a></li>
+        <li><a href="#faq" data-i18n="nav_faq">FAQ</a></li>
+   </ul>
+   <div class="nav-actions">
+    <div class="lang-switch" aria-label="Language switch">
+     <button class="lang-btn active" data-lang="ru" type="button">RU</button>
+     <button class="lang-btn" data-lang="en" type="button">EN</button>
+    </div>
+    <a class="btn btn-primary btn-small btn-header-buy" href="#library">Войти</a>
+   </div>
+  </div>
+ </header>
+
+ <main id="top">
+  <section class="hero">
+   <div class="container hero-grid">
+    <div class="hero-copy">
+     <div class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">Промпты для ИИ: игры, сайты, контент и многое другое</span></div>
+     <h1><span data-i18n="hero_title_1">Готовые промпты, которые</span><span class="gradient-text" data-i18n="hero_title_2"> ускоряют вашу работу</span></h1>
+     <p class="lead" data-i18n="hero_lead">PromptVault — это большая библиотека готовых промптов для ИИ: создание игр, сайтов, ботов, дизайна, текстов, обучения и многое другое. Оплатите через Telegram Stars и получите доступ.</p>
+     <div class="hero-cta">
+      <a class="btn btn-ghost" href="#library">Открыть библиотеку</a>
+     </div>
+     <div class="hero-meta">
+      <div class="meta-item"><span class="check">✓</span><span data-i18n="hero_meta_1">Моментальная выдача</span></div>
+      <div class="meta-item"><span class="check">✓</span><span data-i18n="hero_meta_2">Оплата Telegram Stars (120 ⭐)</span></div>
+      <div class="meta-item"><span class="check">✓</span><span data-i18n="hero_meta_3">Работает на телефоне</span></div>
+     </div>
+    </div>
+    <div class="hero-visual">
+     <div class="visual-card">
+      <div class="visual-top">
+       <div>
+        <div class="visual-badge">PromptVault Pack</div>
+        <div class="visual-title" data-i18n="mock_title">Что внутри библиотеки</div>
+        <p class="visual-sub" data-i18n="mock_sub">Промпты, которые реально экономят время</p>
+       </div>
+      </div>
+      <div class="mock-list">
+       <div class="mock-item"><div class="mock-icon mi-1">01</div><div class="mock-text"><strong data-i18n="mock_item1_t">Промпты для создания игр</strong><span data-i18n="mock_item1_s">Сюжеты, механики, персонажи, уровни</span></div><span class="mock-check">✓</span></div>
+       <div class="mock-item"><div class="mock-icon mi-2">02</div><div class="mock-text"><strong data-i18n="mock_item2_t">Промпты для сайтов и приложений</strong><span data-i18n="mock_item2_s">Дизайн, код, структура, тексты</span></div><span class="mock-check">✓</span></div>
+       <div class="mock-item"><div class="mock-icon mi-3">03</div><div class="mock-text"><strong data-i18n="mock_item3_t">Промпты для учёбы и работы</strong><span data-i18n="mock_item3_s">Идеи, планы, анализ, автоматизация</span></div><span class="mock-check">✓</span></div>
+      </div>
+      <div class="stats-row">
+       <div class="stat"><span class="stat-value">3</span><span class="stat-label" data-i18n="stat_1">категории промптов</span></div>
+       <div class="stat"><span class="stat-value">24/7</span><span class="stat-label" data-i18n="stat_2">доступ после подтверждения</span></div>
+       <div class="stat"><span class="stat-value">5 мин</span><span class="stat-label" data-i18n="stat_3">до доступа</span></div>
+      </div>
+     </div>
+     <div class="float-tag"><div class="stars">★★★★★</div><div class="ft-text"><strong data-i18n="float_t">Быстро и удобно</strong><span data-i18n="float_s">оплата через Telegram Stars</span></div></div>
+    </div>
+   </div>
+  </section>
+  <section id="benefits">
+   <div class="container">
+    <div class="section-head">
+     <div class="tag" data-i18n="ben_tag">Почему PromptVault</div>
+     <h2 data-i18n="ben_title">Сделано так, чтобы вы запускались быстрее</h2>
+     <p data-i18n="ben_sub">Не «ещё один файл», а готовая система материалов, которую можно применить сразу после покупки.</p>
+    </div>
+    <div class="features">
+     <div class="feature-card"><div class="feature-icon">01</div><h3 data-i18n="f1_t">Моментальная выдача</h3><p data-i18n="f1_d">После оплаты вы получаете код доступа и открываете библиотеку прямо на сайте.</p></div>
+     <div class="feature-card"><div class="feature-icon">02</div><h3 data-i18n="f2_t">Практичный результат</h3><p data-i18n="f2_d">Каждый доступ собран под реальную задачу: контент, оформление, продажи и рост.</p></div>
+     <div class="feature-card"><div class="feature-icon">03</div><h3 data-i18n="f3_t">Премиальный вид</h3><p data-i18n="f3_d">Аккуратные шаблоны и структура, которые помогают выглядеть профессионально с первого дня.</p></div>
+     <div class="feature-card"><div class="feature-icon">04</div><h3 data-i18n="f4_t">Удобная оплата</h3><p data-i18n="f4_d">Оплата Telegram Stars (120 ⭐), доступ по коду. Быстро и без лишних шагов.</p></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="pay">
+    <div class="container">
+      <div class="section-head center">
+        <div class="tag">Доступ</div>
+        <h2>Получить доступ к библиотеке</h2>
+        <p>Один платёж — и вы получаете код доступа ко всем промптам на сайте.</p>
+      </div>
+      <div style="max-width:720px;margin:0 auto">
+        <div class="product-card featured" style="max-width:720px">
+          <div class="plan-name">Полный доступ к PromptVault</div>
+          <p class="plan-desc">Все промпты на сайте: игры, сайты, боты, дизайн, учёба, бизнес и другое.</p>
+          <div class="price"><span class="price-value">120</span><span class="price-unit"><span>⭐ Stars</span></span></div>
+          <ul class="plan-features">
+            <li><span class="pf-check">✓</span><span>260+ готовых промптов</span></li>
+            <li><span class="pf-check">✓</span><span>Категории: игры, сайты, боты, дизайн, учёба, бизнес</span></li>
+            <li><span class="pf-check">✓</span><span>Поиск и копирование промптов</span></li>
+            <li><span class="pf-check">✓</span><span>Доступ по коду прямо на этом сайте</span></li>
+          </ul>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-primary" id="buyStarsBtn" href="https://t.me/Chitos15?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D0%B8%D1%82%D1%8C%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%20PromptVault%20%28120%20%E2%AD%90%29.%20%D0%9A%D0%B0%D0%BA%20%D0%BE%D1%82%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D1%82%D1%8C%20%D0%B2%D0%B0%D0%BC%20%D0%B7%D0%B2%D1%91%D0%B7%D0%B4%D1%8B%3F" target="_blank" rel="noopener" style="flex:1">Оплатить Telegram Stars (120 ⭐)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="how">
+   <div class="container">
+    <div class="section-head">
+     <div class="tag" data-i18n="how_tag">Как это работает</div>
+     <h2 data-i18n="how_title">3 простых шага до результата</h2>
+     <p data-i18n="how_sub">Покупка и получение занимают несколько минут — без регистрации и сложных форм.</p>
+    </div>
+    <div class="steps">
+     <div class="step"><div class="step-num">1</div><h3 data-i18n="s1_t">Выберите доступ</h3><p data-i18n="s1_d">Нажмите «Оплатить Telegram Stars» и напишите мне в Telegram.</p></div>
+     <div class="step"><div class="step-num">2</div><h3 data-i18n="s2_t">Напишите мне в Telegram</h3><p data-i18n="s2_d">Отправьте мне 120 ⭐ в Telegram (лично в чат @Chitos15) и напишите, что оплатили.</p></div>
+     <div class="step"><div class="step-num">3</div><h3 data-i18n="s3_t">Введите код</h3><p data-i18n="s3_d">После получения звёзд я отправлю вам код доступа. Введите его на сайте — библиотека откроется.</p></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="reviews">
+   <div class="container">
+    <div class="section-head">
+     <div class="tag" data-i18n="rev_tag">Отзывы</div>
+     <h2 data-i18n="rev_title">Что говорят покупатели</h2>
+     <p data-i18n="rev_sub">Коротко и по делу — о скорости, удобстве и качестве материалов.</p>
+    </div>
+    <div class="reviews">
+     <div class="review"><div class="review-top"><div class="reviewer"><div class="avatar av1">А</div><div><strong data-i18n="r1_name">Анна</strong><span data-i18n="r1_role">создатель контента</span></div></div><div class="review-stars">★★★★★</div></div><p data-i18n="r1_text">«Взяла доступ — промпты для игр реально сэкономили кучу времени. Копируешь и работаешь.»</p></div>
+     <div class="review"><div class="review-top"><div class="reviewer"><div class="avatar av2">М</div><div><strong data-i18n="r2_name">Максим</strong><span data-i18n="r2_role">разработчик</span></div></div><div class="review-stars">★★★★★</div></div><p data-i18n="r2_text">«Всё просто: оплатил звёздами, получил код, ввёл на сайте. Без лишней возни.»</p></div>
+     <div class="review"><div class="review-top"><div class="reviewer"><div class="avatar av3">Д</div><div><strong data-i18n="r3_name">Дана</strong><span data-i18n="r3_role">дизайнер</span></div></div><div class="review-stars">★★★★★</div></div><p data-i18n="r3_text">«Библиотека по категориям и с поиском — нашла нужное за секунды. Очень удобно.»</p></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="library">
+    <div class="container">
+      <div class="section-head">
+        <div class="tag">Библиотека</div>
+        <h2>Промпты внутри сайта</h2>
+        <p>После оплаты вы получаете код доступа. Введите его здесь — и библиотека откроется прямо на этой странице.</p>
+      </div>
+      <div class="setup-card" id="accessGate" style="max-width:760px">
+        <h3 style="margin-top:0">Вход по коду доступа</h3>
+        <p style="color:var(--muted);margin-top:0">Оплатили звёздами? Введите код, который вам отправили в Telegram.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <input id="accessCodeInput" type="text" placeholder="Введите код доступа" style="flex:1;min-width:220px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#10121a;color:#fff;font:inherit">
+          <button class="btn btn-primary" id="accessUnlockBtn" type="button">Открыть доступ</button>
+        </div>
+        <div id="accessErr" style="color:#fb7185;min-height:1.2em;margin-top:10px;font-size:.9rem"></div>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:0">Нет кода? Нажмите оплату звёздами выше, напишите мне в Telegram и после оплаты получите код.</p>
+      </div>
+      <div id="libraryApp" style="display:none;margin-top:24px">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+          <div style="color:var(--muted)">Доступ открыт ✅ <span id="activeCodeLabel" style="color:#c4b5fd"></span></div>
+          <button class="btn btn-ghost btn-small" id="lockBtn" type="button">Закрыть доступ</button>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px">
+          <input id="promptSearch" type="text" placeholder="Поиск (игра, бот, сайт, Godot, Unity...)" style="flex:1;min-width:220px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#10121a;color:#fff;font:inherit">
+        </div>
+        <div id="promptTabs" style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px"></div>
+        <div id="promptCount" style="color:var(--muted);font-size:.9rem;margin-bottom:14px"></div>
+        <div id="promptList" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+   <div class="container">
+    <div class="section-head center">
+     <div class="tag">FAQ</div>
+     <h2 data-i18n="faq_title">Частые вопросы</h2>
+     <p data-i18n="faq_sub">Ответы на главное перед покупкой.</p>
+    </div>
+    <div class="faq-list">
+     <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q1">Как я получу доступ после оплаты?</span><span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner" data-i18n="a1">Нажмите «Оплатить Telegram Stars» и напишите мне в Telegram (@Chitos15). После оплаты я пришлю код доступа к библиотеке.</div></div></div>
+     <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q2">Как происходит оплата?</span><span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner" data-i18n="a2">Оплата проходит через Telegram Stars. Напишите мне в Telegram (@Chitos15), и я подскажу точный способ оплаты.</div></div></div>
+     <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q3">Нужен ли опыт, чтобы пользоваться доступами?</span><span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner" data-i18n="a3">Нет. Материалы рассчитаны на быстрый старт: берёте шаблон или промпт, подставляете свою тему и публикуете.</div></div></div>
+     <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q4">Подойдёт ли это для моего телефона?</span><span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner" data-i18n="a4">Да. Сайт и покупка удобно работают с телефона. Все материалы можно открыть и использовать на мобильном устройстве.</div></div></div>
+     <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false"><span data-i18n="q5">Что делать, если возникла проблема с оплатой?</span><span class="faq-icon">+</span></button><div class="faq-a"><div class="faq-a-inner" data-i18n="a5">Напишите в поддержку в Telegram: @Chitos15 — мы поможем решить вопрос.</div></div></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="cta">
+   <div class="container">
+    <div class="cta-box">
+     <h2 data-i18n="cta_title">Готовы запустить контент быстрее?</h2>
+     <p data-i18n="cta_sub">Выберите доступ PromptVault и получите готовые материалы сразу после оплаты в Telegram.</p>
+     <a class="btn btn-primary" href="#pay" data-i18n="cta_btn">Перейти к доступам</a>
+     <div class="cta-note" data-i18n="cta_note">Оплата Telegram Stars (120 ⭐) • Выдача после подтверждения</div>
+    </div>
+   </div>
+  </section>
+</main>
+
+ <footer class="footer">
+  <div class="container footer-row">
+   <div class="brand"><span class="logo" aria-hidden="true">PV</span><span>PromptVault</span></div>
+   <div class="footer-links">
+    <a href="#pay">Оплата</a>
+    <a id="supportLink" href="https://t.me/Chitos15" target="_blank" rel="noopener" data-i18n="foot_support">Поддержка</a>
+   </div>
+   <div class="footer-copy">© <span id="year"></span> PromptVault. <span data-i18n="foot_rights">Все права защищены.</span></div>
+  </div>
+ </footer>
+
+ <script>
+  // ==========================
+  // НАСТРОЙКИ
+  // ==========================
+  const SUPPORT_USERNAME = 'Chitos15';   // ваш Telegram (без @)
+  const TG_USERNAME = '';   // номер Telegram Stars для перевода
+  const KASPI_NAME = 'PromptVault';      // подпись получателя
+
+  const PLANS = {
+   starter: { name: 'Starter', price: 99 },
+   pro:   { name: 'Pro',   price: 249 },
+   ultimate: { name: 'Ultimate', price: 4200 }
+  };
+
+  const I18N = {
+   ru: {
+    nav_benefits:'Преимущества',nav_products:'Тарифы',nav_how:'Как это работает',nav_setup:'Настройка',nav_faq:'FAQ',nav_buy:'Купить',
+    hero_eyebrow:'Промпты для ИИ: игры, сайты, контент и многое другое',hero_title_1:'Готовые промпты, которые',hero_title_2:' ускоряют вашу работу',
+    hero_lead:'PromptVault — это большая библиотека готовых промптов для ИИ: создание игр, сайтов, ботов, дизайна, текстов, обучения и многое другое. Оплатите через Telegram Stars и получите доступ.',
+    hero_cta_primary:'Выбрать доступ',hero_cta_secondary:'Как это работает',hero_meta_1:'Моментальная выдача',hero_meta_2:'Оплата Telegram Stars (120 ⭐)',hero_meta_3:'Работает на телефоне',
+    mock_title:'Что внутри библиотеки',mock_sub:'Промпты, которые реально экономят время',mock_item1_t:'Промпты для создания игр',mock_item1_s:'Сюжеты, механики, персонажи, уровни',mock_item2_t:'Промпты для сайтов и приложений',mock_item2_s:'Дизайн, код, структура, тексты',mock_item3_t:'Промпты для учёбы и работы',mock_item3_s:'Идеи, планы, анализ, автоматизация',
+    stat_1:'категории промптов',stat_2:'доступ после подтверждения',stat_3:'до доступа',float_t:'Быстро и удобно',float_s:'оплата через Telegram Stars',
+    ben_tag:'Почему PromptVault',ben_title:'Сделано так, чтобы вы запускались быстрее',ben_sub:'Не «ещё один файл», а готовая система материалов, которую можно применить сразу после покупки.',
+    f1_t:'Моментальная выдача',f1_d:'После оплаты вы получаете код доступа и открываете библиотеку прямо на сайте.',f2_t:'Практичный результат',f2_d:'Каждый доступ собран под реальную задачу: контент, оформление, продажи и рост.',f3_t:'Премиальный вид',f3_d:'Аккуратные шаблоны и структура, которые помогают выглядеть профессионально с первого дня.',f4_t:'Удобная оплата',f4_d:'Оплата Telegram Stars (120 ⭐), доступ по коду. Быстро и без лишних шагов.',
+    prod_tag:'Тарифы',prod_title:'Оплатите доступ',prod_sub:'Оплата Telegram Stars (120 ⭐). После подтверждения вы получаете код доступа к библиотеке промптов.',
+    p1_name:'Starter',p1_desc:'Доступ к промптам для создания игр и игровых идей.',p1_f1:'100+ промптов для создания игр',p1_f2:'Идеи, механики, персонажи, сюжет',p1_f3:'Промпты для Unity / Godot / Roblox',p1_f4:'Быстрая доступ после подтверждения',
+    p2_name:'Pro',p2_desc:'Игры + сайты, приложения и боты.',p2_f1:'Всё из Starter',p2_f2:'Промпты для сайтов и лендингов',p2_f3:'Доступ промптов для продаж и прогревов',p2_f4:'Промпты для дизайна и UI',p2_f5:'Приоритетная поддержка в Telegram',
+    p3_name:'Ultimate',p3_desc:'Полный доступ ко всем категориям промптов.',p3_f1:'Всё из Pro',p3_f2:'Учёба, работа, бизнес, маркетинг',p3_f3:'Промпты для текста, видео, идей',p3_f4:'Бонус: шаблоны под ваши задачи',p3_f5:'Бесплатные обновления доступа',
+    popular:'Популярный',price_unit:'₸',buy_btn:'Оплатить через Telegram Stars',
+    how_tag:'Как это работает',how_title:'3 простых шага до результата',how_sub:'Покупка и получение занимают несколько минут — без регистрации и сложных форм.',
+    s1_t:'Выберите доступ',s1_d:'Нажмите «Оплатить Telegram Stars» и напишите мне в Telegram.',s2_t:'Напишите мне в Telegram',s2_d:'Отправьте мне 120 ⭐ в Telegram (лично в чат @Chitos15) и напишите, что оплатили.',s3_t:'Введите код',s3_d:'После получения звёзд я отправлю вам код доступа. Введите его на сайте — библиотека откроется.',
+    rev_tag:'Отзывы',rev_title:'Что говорят покупатели',rev_sub:'Коротко и по делу — о скорости, удобстве и качестве материалов.',
+    r1_name:'Анна',r1_role:'создатель контента',r1_text:'«Взяла доступ — промпты для игр реально сэкономили кучу времени. Копируешь и работаешь.»',
+    r2_name:'Максим',r2_role:'разработчик',r2_text:'«Всё просто: оплатил звёздами, получил код, ввёл на сайте. Без лишней возни.»',
+    r3_name:'Дана',r3_role:'дизайнер',r3_text:'«Библиотека по категориям и с поиском — нашла нужное за секунды. Очень удобно.»',
+    faq_title:'Частые вопросы',faq_sub:'Ответы на главное перед покупкой.',
+    q1:'Как я получу доступ после оплаты?',a1:'Нажмите «Оплатить Telegram Stars» и напишите мне в Telegram (@Chitos15). После оплаты я пришлю код доступа к библиотеке.',
+    q2:'Как происходит оплата?',a2:'Оплата проходит через Telegram Stars. Напишите мне в Telegram (@Chitos15), и я подскажу точный способ оплаты.',
+    q3:'Нужен ли опыт, чтобы пользоваться доступами?',a3:'Нет. Материалы рассчитаны на быстрый старт: берёте шаблон или промпт, подставляете свою тему и публикуете.',
+    q4:'Подойдёт ли это для моего телефона?',a4:'Да. Сайт и покупка удобно работают с телефона. Все материалы можно открыть и использовать на мобильном устройстве.',
+    q5:'Что делать, если возникла проблема с оплатой?',a5:'Напишите в поддержку в Telegram: @Chitos15 — мы поможем решить вопрос.',
+    cta_title:'Готовы запустить контент быстрее?',cta_sub:'Выберите доступ PromptVault и получите готовые материалы сразу после оплаты в Telegram.',cta_btn:'Перейти к доступам',cta_note:'Оплата Telegram Stars (120 ⭐) • Выдача после подтверждения',
+    foot_products:'Тарифы',foot_faq:'FAQ',foot_support:'Поддержка',foot_rights:'Все права защищены.',
+    pay_title:'Оплата Telegram Stars (120 ⭐)',pay_sub:'Переведите сумму по номеру ниже в приложении Telegram Stars, затем подтвердите оплату в Telegram.',
+    pay_plan_label:'Набор',pay_amount_label:'Сумма к оплате',pay_number_label:'Оплата',pay_copy:'',
+    pay_step1:'Напишите мне в Telegram (@Chitos15) и отправьте 120 ⭐ за доступ.',pay_step2:'В комментарии к переводу укажите выбранный доступ (например: Pro).',
+    pay_step3:'Нажмите «Я оплатил(а)» — откроется Telegram с готовым сообщением. Отправьте его и при необходимости приложите чек.',
+    pay_step4:'После подтверждения оплаты вам отправят материалы.',pay_paid_btn:'Я оплатил(а) — написать в Telegram',pay_cancel:'Отмена',
+    pay_safe:'🔒 Безопасность: сайт не принимает и не хранит данные вашей карты. Оплата выполняется вами в приложении Telegram Stars. Никому не сообщайте коды из SMS и пароль от Telegram Stars.'
+   },
+   en: {
+    nav_benefits:'Benefits',nav_products:'Plans',nav_how:'How it works',nav_setup:'Setup',nav_faq:'FAQ',nav_buy:'Buy',
+    hero_eyebrow:'AI prompts: games, websites, content and more',hero_title_1:'Ready-made prompts that',hero_title_2:' speed up your work',
+    hero_lead:'PromptVault is a large library of ready-to-use AI prompts: game creation, websites, bots, design, writing, learning and more. Pay with Telegram Stars (120 ⭐) and get access.',
+    hero_cta_primary:'Choose a plan',hero_cta_secondary:'How it works',hero_meta_1:'Fast delivery',hero_meta_2:'Pay with Telegram Stars (120 ⭐)',hero_meta_3:'Mobile-friendly',
+    mock_title:"What's inside the library",mock_sub:'Prompts that actually save your time',mock_item1_t:'Game creation prompts',mock_item1_s:'Stories, mechanics, characters, levels',mock_item2_t:'Website & app prompts',mock_item2_s:'Design, code, structure, copy',mock_item3_t:'Study & work prompts',mock_item3_s:'Ideas, plans, analysis, automation',
+    stat_1:'prompt categories',stat_2:'access after confirmation',stat_3:'to get access',float_t:'Fast and easy',float_s:'pay via Telegram Stars',
+    ben_tag:'Why PromptVault',ben_title:'Built to help you launch faster',ben_sub:'Not just another file — a ready-to-use system you can apply right after purchase.',
+    f1_t:'Fast delivery',f1_d:'The bot sends your materials right after payment. No waiting, no manual checks.',f2_t:'Practical results',f2_d:'Every plan is built for a real goal: content, branding, sales, and growth.',f3_t:'Premium look',f3_d:'Clean templates and structure that help you look professional from day one.',f4_t:'Easy payment',f4_d:'Pay with Telegram Stars (120 ⭐) directly in the bot — fast, clear, and simple.',
+    prod_tag:'Plans',prod_title:'Choose the right planage',prod_sub:'Pay with Telegram Stars (120 ⭐). After confirmation you receive an access code to the prompt library.',
+    p1_name:'Starter',p1_desc:'Access to prompts for game creation and game ideas.',p1_f1:'120+ game creation prompts',p1_f2:'Ideas, mechanics, characters, story',p1_f3:'Prompts for Unity / Godot / Roblox',p1_f4:'Fast delivery in the bot',
+    p2_name:'Pro',p2_desc:'Games + websites, apps and bots.',p2_f1:'Everything in Starter',p2_f2:'Website & landing page prompts',p2_f3:'Sales & warm-up prompt plan',p2_f4:'Design & UI prompts',p2_f5:'Priority Telegram support',
+    p3_name:'Ultimate',p3_desc:'Full access to all prompt categories.',p3_f1:'Everything in Pro',p3_f2:'Premium cover templates plan',p3_f3:'Writing, video, idea prompts',p3_f4:'Bonus: channel planaging guide',p3_f5:'Free plan updates',
+    popular:'Popular',price_unit:'₸',buy_btn:'Pay with Telegram Stars (120 ⭐)',
+    how_tag:'How it works',how_title:'3 simple steps to results',how_sub:'Buying and receiving takes just a few minutes — no sign-up, no complicated forms.',
+    s1_t:'Choose a plan',s1_d:'Pick the planage that fits your goals: start, growth, or maximum.',s2_t:'Message me on Telegram',s2_d:'Send me 120 ⭐ on Telegram (directly to @Chitos15) and message that you paid.',s3_t:'Enter the code',s3_d:'After receiving Stars I will send you an access code. Enter it on the site and the library will open.',
+    rev_tag:'Reviews',rev_title:'What customers say',rev_sub:'Short and to the point — about speed, convenience, and quality.',
+    r1_name:'Anna',r1_role:'content creator',r1_text:'"I bought Pro — the materials arrived instantly in the bot. The templates saved me tons of time on post design."',
+    r2_name:'Max',r2_role:'Telegram channel owner',r2_text:'"Loved how simple it was: clicked buy, paid with Stars, got the plan. No hassle at all."',
+    r3_name:'Dana',r3_role:'expert',r3_text:'"The prompts and the 30-day plan finally helped me start posting consistently. The planaging looks very professional."',
+    faq_title:'Frequently asked questions',faq_sub:'The key answers before you buy.',
+    q1:'How do I receive the plan after payment?',a1:'Transfer the amount to the Telegram Stars number shown on the site, then click “I paid”. Telegram will open with a ready confirmation message. After payment is verified, you will receive an access code to the library.',
+    q2:'How does payment work?',a2:'Payment is made via Telegram Stars transfer to the number shown on the site. Choose a plan, send the amount in Telegram Stars, then click “I paid” to confirm.',
+    q3:'Do I need experience to use the plans?',a3:'No. The materials are made for a quick start: take a template or prompt, add your topic, and publish.',
+    q4:'Will it work on my phone?',a4:'Yes. The site and purchase flow work great on mobile. You can open and use all materials on your phone.',
+    q5:'What if I have a payment issue?',a5:'Contact support on Telegram: @Chitos15 — we will help you.',
+    cta_title:'Ready to launch content faster?',cta_sub:'Choose a PromptVault plan and get your materials right after payment in Telegram.',cta_btn:'Go to plans',cta_note:'Pay with Telegram Stars (120 ⭐) • Fast delivery',
+    foot_products:'Plans',foot_faq:'FAQ',foot_support:'Support',foot_rights:'All rights reserved.',
+    pay_title:'Pay with Telegram Stars (120 ⭐)',pay_sub:'Transfer the amount to the number below in the Telegram Stars app, then confirm payment in Telegram.',
+    pay_plan_label:'Pack',pay_amount_label:'Amount to pay',pay_number_label:'Telegram Stars number (transfer)',pay_copy:'Copy number',
+    pay_step1:'Message me on Telegram (@Chitos15) and send 120 ⭐ for access.',pay_step2:'Write in the message: “PromptVault access 120 ⭐”.',
+    pay_step3:'Click “I paid” — Telegram will open with a ready message. Send it and attach the receipt if needed.',
+    pay_step4:'After payment confirmation you will receive an access code to the library.',pay_paid_btn:'I paid — message on Telegram',pay_cancel:'Cancel',
+    pay_safe:'🔒 Safety: this site does not collect or store your card details. Payment is made by you in the Telegram Stars app. Never share SMS codes or your Telegram Stars password.'
+   }
+  };
+
+  function applyLang(lang){
+   const dict = I18N[lang] || I18N.ru;
+   document.documentElement.lang = lang;
+   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k] !== undefined) el.textContent = dict[k]; });
+   document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+   try { localStorage.setItem('novadrop_lang', lang); } catch(e) {}
+   const cn = document.getElementById('copyNumberBtn');
+   if (cn && !cn.dataset.copied) cn.textContent = dict['pay_copy'] || (lang === 'en' ? 'Copy number' : '');
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+  (function(){ let saved='ru'; try{ saved = localStorage.getItem('novadrop_lang') || 'ru'; }catch(e){} if(saved!=='en'&&saved!=='ru') saved='ru'; applyLang(saved); })();
+
+  // Mobile menu
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+   const open = navLinks.classList.toggle('open');
+   menuToggle.setAttribute('aria-expanded', String(open));
+   menuToggle.textContent = open ? '✕' : '☰';
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+   navLinks.classList.remove('open'); menuToggle.setAttribute('aria-expanded','false'); menuToggle.textContent='☰';
+  }));
+
+  // FAQ
+  document.querySelectorAll('.faq-item').forEach(item => {
+   const btn = item.querySelector('.faq-q');
+   btn.addEventListener('click', () => {
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-q').setAttribute('aria-expanded','false'); });
+    if (!isOpen) { item.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+   });
+  });
+
+
+  // Support link
+  const supportLink = document.getElementById('supportLink');
+  supportLink.href = `https://t.me/${SUPPORT_USERNAME}`;
+
+  // (bot code block removed)
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+ </script>
+
+  
+  <script>
+// Список действующих кодов доступа к библиотеке PromptVault.
+// Добавляйте новые коды сюда. Чтобы отключить код — удалите его.
+window.PROMPTVAULT_CODES = [
+  "VAULT-DEMO-2026"
+];
+
+    const DATA = {"Игры 🎮": ["Придумай 10 оригинальных идей для игры в жанре [ЖАНР]. Для каждой укажи: название, основную механику, целевую аудиторию, уникальную фишку и пример монетизации.", "Составь полный Game Design Document (GDD) для игры [ИДЕЯ]. Включи: жанр, платформу, референсы, core loop, механики, прогрессию, UI, арт-стиль и план MVP.", "Придумай core gameplay loop для игры [ЖАНР] так, чтобы игрок хотел возвращаться каждый день. Опиши петлю в 5 шагах и причины удержания.", "Создай концепт мобильной казуальной игры, которую может разработать один человек за 30 дней. Укажи минимальный набор механик, экранов и контента.", "Придумай 20 игровых механик для игры на тему [ТЕМА]. Для каждой оцени сложность реализации (низкая/средняя/высокая) и эффект на геймплей.", "Разработай идею хоррор-игры с уникальной механикой страха. Опиши сеттинг, правила монстра, звуковой дизайн, напряжение и 3 варианта концовки.", "Придумай RPG-концепт: мир, классы, боевую систему, прокачку, ветки навыков и структуру квестов. Сделай так, чтобы билдов было минимум 5.", "Создай идею кооперативной игры на 2-4 игрока. Опиши роли игроков, общую цель, механику взаимодействия и ситуации, где нужна командная работа.", "Придумай 15 идей для мини-игр внутри большого проекта. Для каждой: правило за 1 предложение, длительность раунда и награда.", "Сделай концепт survival-игры. Опиши ресурсы, крафт, базу, опасности, цикл дня/ночи и систему постепенной сложности.", "Придумай 10 идей боссов для игры [ЖАНР]. Для каждого: имя, внешний вид, 3 атаки, слабость, фазы боя и награда.", "Создай 5 типов врагов для игры [ТЕМА] с разным поведением: агрессивный, дальний, танк, поддержка, хитрый. Опиши ИИ и контр-игру.", "Придумай систему прокачки персонажа с 3 ветками навыков. Для каждой ветки дай 5 навыков, стоимость и синергию между ветками.", "Составь таблицу баланса для 10 видов оружия (урон, скорость атаки, дальность, редкость, цена, роль в бою). Объясни логику баланса.", "Разработай систему крафта для игры [ЖАНР]: ресурсы, рецепты, станции, редкость предметов и защита от злоупотреблений.", "Придумай экономику игры: мягкая/твёрдая валюта, источники, траты, награды, лимиты и как избежать инфляции.", "Создай 10 квестов для RPG (3 сюжетных, 4 побочных, 3 секретных). Для каждого: цель, шаги, поворот, награда.", "Напиши сюжет игры [ЖАНР] на 5 глав. Укажи завязку, ключевой конфликт, твист в середине, кульминацию и финал.", "Создай 5 запоминающихся NPC для игры [ТЕМА]. Для каждого: характер, мотивация, роль в сюжете, реплика и секрет.", "Напиши диалог между игроком и NPC [ОПИСАНИЕ] с 3 вариантами ответа. Покажи последствия каждого выбора.", "Опиши игровой мир [ТЕМА]: 5 локаций, фракции, история мира, визуальная атмосфера и уникальные опасности.", "Придумай 20 названий для игры в жанре [ЖАНР]. Названия должны быть короткими, запоминающимися и доступными для бренда.", "Создай идею системы уровней для платформера: 10 уровней с новой механикой на каждом и плавным ростом сложности.", "Придумай систему достижений (20 штук) для игры [ЖАНР]. Сделай смесь лёгких, средних и редких достижений.", "Разработай идею туториала, который обучает игрока без скучного текста. Опиши первые 3 минуты игры шаг за шагом.", "Сделай план MVP для игры [ИДЕЯ]: что обязательно в первой версии, а что отложить на потом.", "Придумай 10 идей для внутриигровых событий/сезонов, которые повышают retention.", "Создай систему ежедневных заданий для мобильной игры. 5 типов заданий, награды и анти-рутина.", "Придумай мета-прогрессию для roguelike-игры: что остаётся после смерти и зачем начинать снова.", "Разработай идею карты/мира с биомами. Для каждого биома: ресурсы, враги, визуал и музыкальное настроение.", "Напиши техническое задание для 2D-платформера на Godot 4: сцены, ноды, механики, управление, UI, сохранения.", "Напиши техническое задание для 3D-игры на Unity: управление, камера, боёвка, инвентарь, сохранения, структура проекта.", "Спроектируй архитектуру проекта для игры на [ДВИЖОК]. Перечисли сцены, скрипты, классы и связи между ними.", "Напиши код на GDScript (Godot 4) для движения 2D-персонажа: бег, прыжок, гравитация, coyote time.", "Напиши код на GDScript (Godot 4) для камеры, которая плавно следует за игроком с ограничениями по границам уровня.", "Напиши код на GDScript (Godot 4) для системы здоровья: урон, лечение, неуязвимость после удара, смерть, сигнал UI.", "Напиши код на GDScript (Godot 4) для подбора предметов (монеты/хилки) с сигналами и обновлением интерфейса.", "Напиши код на GDScript (Godot 4) для простого меню: Play, Settings, Quit и переключение сцен.", "Напиши код на C# (Unity) для FPS-контроллера: ходьба, бег, прыжок, движение мышью камеры.", "Напиши код на C# (Unity) для системы стрельбы с raycast: урон, перезарядка, разброс, звук.", "Напиши код на C# (Unity) для ИИ врага: патруль, обнаружение игрока, преследование, атака, возврат.", "Напиши код на C# (Unity) для инвентаря (слоты, стек предметов, подбор, использование). Объясни структуру.", "Объясни, как сделать сохранение/загрузку прогресса в игре на [ДВИЖОК]. Дай рабочий пример и структуру данных.", "Напиши код для системы диалогов в игре на [ДВИЖОК]: реплики, выборы, последствия, UI.", "Как оптимизировать игру на [ДВИЖОК] для слабых устройств? Дай чек-лист и конкретные техники.", "Составь план разработки инди-игры на 30 дней по неделям: прототип, механики, контент, полировка, релиз.", "Придумай 10 идей для Roblox-игры с высоким потенциалом удержания. Для каждой опиши core loop и монетизацию.", "Создай идею симулятора (tycoon) с понятной прогрессией. Опиши ресурсы, улучшения, престиж и цели игрока.", "Придумай идею головоломки, которая легко объясняется, но сложно осваивается. Опиши правила и 10 уровней.", "Сделай анализ идеи игры [ИДЕЯ]: сильные стороны, риски, сложность разработки и как улучшить концепт.", "Придумай идею игры, которую можно сделать на Godot 4 за неделю. Дай полный план: механика, сцены, ассеты, объём работ.", "Напиши код на GDScript (Godot 4) для генерации случайного уровня/платформ. Объясни параметры.", "Создай систему частиц/эффектов для игры [ЖАНР] (удар, подбор предмета, взрыв). Опиши настройки и идею реализации.", "Придумай мобильную игру с одним касанием (one-tap). Опиши механику, сложность, визуал и удержание.", "Сделай дизайн-документ для idle/clicker игры: ресурсы, апгрейды, престиж, баланс прогрессии.", "Придумай 10 идей пасхалок и секретов для игры [ТЕМА], которые игроки захотят искать.", "Создай систему уровней сложности (easy/normal/hard) для игры [ЖАНР]. Что именно меняется?", "Напиши диалоговое дерево для квеста [СИТУАЦИЯ] с 2 ветками и разными концовками.", "Придумай идею обучающей игры для детей по теме [ТЕМА]. Как сделать её весёлой и полезной?", "Сделай промпт для генерации спрайт-листа персонажа [ОПИСАНИЕ] (idle, run, jump, attack).", "Придумай систему рейтинга/лидерборда для игры [ЖАНР]. Как мотивировать без токсичности?", "Создай концепт карточной игры: правила, типы карт, редкости, баланс, пример партии.", "Напиши код на C# (Unity) для системы волн врагов (wave spawner) с нарастающей сложностью.", "Придумай 10 геймдизайнерских ошибок, которых стоит избегать в игре [ЖАНР], и как их исправить.", "Сделай pitch-документ для игры [ИДЕЯ] (1 страница): суть, аудитория, фишка, рынок, план."], "Сайты и приложения 💻": ["Придумай 10 идей полезных сайтов/веб-инструментов для ниши [НИША]. Для каждой: проблема, решение, аудитория, монетизация.", "Составь структуру продающего лендинга для продукта [ПРОДУКТ]. Дай блоки, заголовки, тексты-каркасы и CTA.", "Напиши 3 варианта сильного hero-заголовка и подзаголовка для сайта [ПРОДУКТ]. Тон: [ТОН].", "Создай полное ТЗ для сайта [ТИП САЙТА]: страницы, функции, дизайн-требования, адаптив, SEO, сроки по этапам.", "Придумай структуру многостраничного сайта для бизнеса [БИЗНЕС]. Укажи меню, страницы, цель каждой страницы.", "Напиши HTML/CSS код адаптивного hero-блока для сайта [ТЕМА]. Код должен быть чистым и современным.", "Создай адаптивную секцию тарифов/цен на HTML/CSS с 3 карточками и выделенным популярным планом.", "Напиши HTML/CSS/JS для FAQ-аккордеона (доступный, без библиотек, плавное открытие).", "Сделай форму обратной связи (имя, телефон, сообщение) с красивым дизайном и валидацией на JavaScript.", "Напиши код модального окна на HTML/CSS/JS: открытие, закрытие по кнопке, по фону и по Esc.", "Придумай UX-улучшения для сайта [ОПИСАНИЕ]. Дай 15 конкретных улучшений по конверсии, доверию и удобству.", "Напиши SEO-структуру для сайта [ТЕМА]: title, description, H1-H2, ключевые слова для 5 страниц.", "Создай текст для страницы “О нас” бренда [НАЗВАНИЕ]. Стиль: человечный, доверительный, без клише.", "Напиши тексты для страницы тарифов: названия планов, описания, список преимуществ и CTA.", "Придумай идею мобильного приложения для решения проблемы [ПРОБЛЕМА]. Опиши MVP, аудиторию и сценарии использования.", "Составь список экранов мобильного приложения [ИДЕЯ] и опиши элементы/действия на каждом экране.", "Создай user flow для приложения [ИДЕЯ]: от первого запуска до целевого действия.", "Напиши ТЗ на MVP веб-приложения [ИДЕЯ]. Только то, что нужно для запуска и проверки гипотезы.", "Придумай 15 функций для приложения [ИДЕЯ] и раздели их на Must/Should/Could.", "Сгенерируй идею дизайна дашборда для [ТИП СЕРВИСА]. Опиши блоки, метрики, цвета и иерархию.", "Напиши промпт для ИИ-дизайнера: создать современный UI лендинга для [ПРОДУКТ] в стиле [СТИЛЬ].", "Создай структуру базы данных (таблицы/поля) для приложения [ИДЕЯ]. Объясни связи.", "Напиши пример REST API эндпоинтов для сервиса [ИДЕЯ] (CRUD + авторизация).", "Объясни, как добавить на сайт оплату/заявку через Telegram. Дай простой рабочий вариант.", "Напиши план запуска сайта с нуля: домен, хостинг, верстка, контент, аналитика, публикация.", "Проверь идею сайта [ИДЕЯ] на спрос и конкуренцию. Какие вопросы задать и как быстро протестировать?", "Создай текст политики конфиденциальности (простым языком) для небольшого сайта [ТИП САЙТА].", "Придумай 10 способов улучшить скорость загрузки сайта. Дай приоритеты внедрения.", "Напиши чек-лист перед публикацией сайта: адаптив, ссылки, формы, тексты, SEO, скорость.", "Сделай промпт для генерации красивой секции отзывов на сайте (HTML/CSS).", "Создай идею полезного калькулятора/инструмента для сайта в нише [НИША]. Что он считает и почему им будут пользоваться?", "Напиши HTML/CSS/JS для красивой секции прайсинга с переключателем месяц/год.", "Сделай адаптивное навигационное меню (бургер) на чистом JS. Код должен быть простым.", "Придумай структуру личного кабинета пользователя для сервиса [СЕРВИС]. Какие разделы и данные нужны?", "Напиши промпт для создания современного сайта-портфолио разработчика/дизайнера.", "Создай план A/B теста для лендинга [ПРОДУКТ]: что тестировать в первую очередь и как измерять.", "Напиши микротексты для интерфейса приложения [ТИП]: кнопки, ошибки, пустые состояния, успех.", "Придумай onboarding-поток для приложения [ИДЕЯ], чтобы пользователь быстро понял ценность.", "Сделай схему страниц и навигации для интернет-магазина цифровых товаров.", "Напиши JavaScript-код для фильтрации и поиска по карточкам на странице (без библиотек)."], "Telegram-боты и автоматизация 🤖": ["Придумай 10 идей Telegram-ботов для ниши [НИША]. Для каждой: польза, команды, как монетизировать.", "Напиши код Telegram-бота на Python (aiogram 3): /start, меню кнопками, 3 раздела, обработка неизвестных сообщений.", "Создай Telegram-бота для приёма заявок: собирает имя, контакт, запрос и отправляет администратору. Дай код на Python.", "Напиши код Telegram-бота-викторины: вопросы, варианты ответов, подсчёт баллов, финальный результат.", "Сделай Telegram-бота-напоминалку: пользователь задаёт текст и время, бот присылает напоминание. Опиши логику и код.", "Напиши Telegram-бота для выдачи цифрового товара после ручного подтверждения оплаты. Дай структуру и код.", "Создай сценарий чат-бота поддержки для бизнеса [БИЗНЕС]: приветствие, FAQ, передача оператору.", "Придумай бота для записи клиентов на услугу [УСЛУГА]. Какие шаги, данные и уведомления нужны?", "Напиши пример Telegram-бота с инлайн-кнопками и callback-обработчиками (aiogram 3).", "Как развернуть Telegram-бота на сервере/VPS? Дай пошаговую инструкцию для новичка.", "Придумай автоматизацию для малого бизнеса через Telegram-бота: заявки, оплата, уведомления, FAQ.", "Напиши код бота, который принимает сообщение “Я оплатил” и отправляет админу данные заказа.", "Создай структуру базы данных для Telegram-бота магазина (users, orders, products, payments).", "Придумай полезного Discord-бота для игрового сообщества. Опиши команды и функции.", "Напиши промпт для создания чат-бота, который отвечает как дизайнер по [ТЕМА], но безопасно и честно.", "Сделай план MVP Telegram-бота за 3 дня: день 1, день 2, день 3.", "Придумай 10 идей автоматизации рутины с помощью ИИ и ботов для фрилансера.", "Напиши инструкцию: как подключить Telegram-бота к сайту (кнопка, deep link, заявка).", "Создай промпт для генерации логики диалога бота-продавца (без давления, но с конверсией).", "Проверь идею Telegram-бота [ИДЕЯ]: риски, сложность, MVP, монетизация.", "Создай Telegram-бота на Python для ежедневной рассылки полезных советов по теме [ТЕМА]. Дай код и структуру.", "Напиши код Telegram-бота с админ-панелью в командах: статистика пользователей, рассылка, бан.", "Придумай цепочку автоматизации: сайт → заявка → Telegram-уведомление → таблица. Опиши инструменты и шаги.", "Сделай Telegram-бота, который отвечает по базе FAQ (словарь вопрос-ответ) и поддерживает кнопки.", "Напиши промпт для настройки ИИ-ассистента в боте поддержки: роль, правила, тон, ограничения.", "Создай идею бота для сообщества/клуба: правила, роли, приветствие, полезные команды.", "Напиши обработку ошибок и логирование для Telegram-бота на Python (практический пример).", "Придумай систему реферальных приглашений в Telegram-боте. Как считать и награждать?", "Сделай бота для сбора обратной связи: оценка 1-5, комментарий, сохранение результата.", "Напиши план тестирования Telegram-бота перед запуском (чек-лист из 20 пунктов)."], "Дизайн, фото и видео 🎨": ["Напиши промпт для генерации логотипа бренда [НАЗВАНИЕ], стиль [СТИЛЬ], цвета [ЦВЕТА], без лишних деталей.", "Создай промпт для генерации иконок приложения в едином стиле (набор из 10 иконок, тема [ТЕМА]).", "Напиши промпт для генерации баннера сайта [ПРОДУКТ]: композиция, фон, текстовое место, настроение.", "Создай промпт для генерации обложки YouTube на тему [ТЕМА], высокая читаемость, яркий фокус.", "Напиши промпт для UI-концепта мобильного приложения [ТИП] в стиле [СТИЛЬ] (экраны: home, profile, settings).", "Придумай фирменный стиль для бренда [НАЗВАНИЕ]: цвета, шрифты, настроение, примеры использования.", "Составь 20 идей для коротких видео (Reels/TikTok/Shorts) по теме [ТЕМА].", "Напиши сценарий вертикального видео на 30 секунд: хук, проблема, решение, CTA. Тема: [ТЕМА].", "Создай сценарий для рекламного ролика продукта [ПРОДУКТ] на 15 секунд (A/B/C версии).", "Напиши промпт для генерации фотореалистичного изображения [ОБЪЕКТ] с указанием света, камеры и фона.", "Создай промпт для генерации концепт-арта игрового персонажа [ОПИСАНИЕ] (вид спереди/сбоку, стиль).", "Напиши промпт для генерации игрового окружения [ЛОКАЦИЯ] в стиле [СТИЛЬ].", "Придумай 10 вариантов цветовой палитры для сайта в нише [НИША] с HEX-кодами и назначением цветов.", "Сделай промпт для улучшения дизайна лендинга: что поменять в иерархии, цветах, кнопках и тексте.", "Напиши текст для 10 слайдов карусели в Instagram на тему [ТЕМА].", "Создай шаблон сценария YouTube-видео: хук, интро, 3 блока, пример, вывод, CTA.", "Напиши промпт для генерации постера/афиши события [СОБЫТИЕ] с читаемой типографикой.", "Составь гайд по визуальному стилю для Telegram-канала [НИША] (шрифты, цвета, подача).", "Придумай 10 идей для аватара/маскота бренда [НАЗВАНИЕ].", "Напиши промпт для редизайна старого логотипа [ОПИСАНИЕ], сохранив узнаваемость.", "Создай промпт для генерации фона сайта в стиле [СТИЛЬ] (абстрактный, не отвлекающий от текста).", "Напиши промпт для генерации мокапа продукта [ПРОДУКТ] в реалистичной сцене.", "Придумай 10 идей визуальной серии постов для бренда [БРЕНД] в едином стиле.", "Создай сценарий promo-видео для приложения/игры [НАЗВАНИЕ] на 20 секунд по кадрам.", "Напиши промпт для генерации иллюстрации персонажа в стиле [СТИЛЬ] (поза, эмоция, фон, свет).", "Сделай набор промптов для создания UI-кита: кнопки, инпуты, карточки, модалки в стиле [СТИЛЬ].", "Придумай концепт логотипа + favicon для проекта [НАЗВАНИЕ]. Опиши идею и форму.", "Напиши ТЗ дизайнеру на баннер для [ЦЕЛЬ]: размеры, текст, стиль, референсы, ограничения.", "Создай промпт для генерации набора стикеров/эмодзи в одном стиле на тему [ТЕМА].", "Придумай идею брендированной маски/фильтра или AR-эффекта для продвижения [ПРОДУКТ]."], "Учёба и карьера 📚": ["Объясни тему [ТЕМА] простыми словами. Дай определение, 3 примера, аналогию и 5 вопросов для самопроверки.", "Составь план изучения [НАВЫК] на 30 дней. На каждый день: цель, материал, практика, результат.", "Сделай конспект по теме [ТЕМА] в формате: ключевые идеи, определения, примеры, ошибки новичков.", "Создай 20 тестовых вопросов по теме [ТЕМА] с 4 вариантами ответов и правильными ответами в конце.", "Помоги подготовиться к экзамену по [ПРЕДМЕТ]. Составь приоритетные темы и план на 7 дней.", "Объясни разницу между [A] и [B] в таблице: определение, когда использовать, плюсы, минусы, примеры.", "Напиши понятное объяснение ошибки/задачи [ТЕКСТ ЗАДАЧИ] и научи решать похожие.", "Составь план дипломной/курсовой по теме [ТЕМА]: структура, главы, что писать в каждой части.", "Помоги составить резюме для вакансии [ДОЛЖНОСТЬ]. Используй мой опыт: [ОПЫТ]. Сделай сильные формулировки.", "Напиши сопроводительное письмо на вакансию [ДОЛЖНОСТЬ] в компанию [КОМПАНИЯ]. Тон: уверенный, но respectful.", "Составь список из 15 вопросов для собеседования на [ДОЛЖНОСТЬ] и подготовь сильные ответы.", "Проведи мок-собеседование на роль [РОЛЬ]. Задавай по одному вопросу и давай обратную связь на мой ответ.", "Сделай личный план развития на 3 месяца для цели [ЦЕЛЬ]. Разбей на навыки, привычки и метрики.", "Помоги выбрать между [ВАРИАНТ A] и [ВАРИАНТ B]. Оцени по критериям: риск, время, деньги, перспектива.", "Напиши план выступления/презентации на тему [ТЕМА] на 5 минут: структура, слайды, тезисы.", "Сделай из текста [ТЕКСТ] краткий конспект на 10 пунктов без потери смысла.", "Помоги улучшить мой текст [ТЕКСТ]: исправь ошибки, улучши ясность и структуру, сохрани смысл.", "Составь список полезных ресурсов для изучения [ТЕМА] (бесплатные/платные, beginner/advanced).", "Создай план практики для навыка [НАВЫК]: 10 упражнений от простого к сложному.", "Напиши шаблон сообщения наставнику/рекрутеру с просьбой о [ПРОСЬБА].", "Составь дорожную карту изучения программирования с нуля до первой работы/проекта. Язык: [ЯЗЫК].", "Объясни, как работает [ТЕХНОЛОГИЯ/КОНЦЕПТ], на простом примере из жизни.", "Создай план подготовки портфолио для [ПРОФЕССИЯ] из 5 проектов. Какие проекты выбрать?", "Напиши учебный проект для практики [НАВЫК]: требования, шаги, критерии готовности.", "Помоги составить план недели для совмещения учёбы, работы и отдыха. Мой график: [ГРАФИК].", "Сделай шпаргалку по теме [ТЕМА] на 1 страницу: формулы/правила/примеры.", "Придумай 10 практических заданий для закрепления темы [ТЕМА] с возрастающей сложностью.", "Напиши объяснение, почему мой код/решение не работает, и предложи исправление: [КОД/ПРОБЛЕМА].", "Составь план перехода в профессию [ПРОФЕССИЯ] за 6 месяцев с реалистичными шагами.", "Помоги подготовить ответы на вопросы HR: сильные/слабые стороны, конфликт, достижение, мотивация."], "Бизнес и заработок 💰": ["Придумай 10 идей цифрового продукта для ниши [НИША], который можно создать за неделю и продавать онлайн.", "Оцени идею продукта [ИДЕЯ]: целевая аудитория, боль, конкурентность, цена, MVP, риски.", "Составь план запуска цифрового продукта за 7 дней: исследование, упаковка, страница, оплата, первая продажа.", "Напиши оффер для продукта [ПРОДУКТ]: кому, какую проблему решает, результат, цена, CTA.", "Создай структуру продающей страницы для [ПРОДУКТ] с готовыми заголовками и блоками.", "Придумай 10 способов получить первых клиентов без бюджета для продукта [ПРОДУКТ].", "Напиши 5 вариантов поста о продаже продукта [ПРОДУКТ] для Telegram-канала (разные углы).", "Создай воронку продаж в Telegram: контент → доверие → оффер → оплата → выдача → повторная продажа.", "Напиши скрипт ответов на возражения: “дорого”, “я подумаю”, “не уверен”, “а что внутри?”.", "Составь 10 идей для бонусов к продукту [ПРОДУКТ], которые увеличивают ценность без больших затрат.", "Придумай модель ценообразования для [ПРОДУКТ]: 3 пакета, что включить, как назвать.", "Сделай конкурентный анализ ниши [НИША]: 5 конкурентов, их офферы, цены, слабые места, как отличиться.", "Напиши шаблон сообщения клиенту после оплаты: подтверждение, выдача доступа, поддержка.", "Создай план контента на 14 дней для продвижения цифрового продукта [ПРОДУКТ].", "Придумай идею подписки/клуба в нише [НИША]: что входит, цена, удержание.", "Напиши KPI-план на месяц для проекта [ПРОЕКТ]: трафик, лиды, продажи, конверсия.", "Составь customer journey для покупателя продукта [ПРОДУКТ] от первого касания до покупки.", "Придумай 10 идей для партнёрской программы по продукту [ПРОДУКТ].", "Напиши короткий опрос для клиентов, чтобы понять, какой продукт создать в нише [НИША].", "Сделай аудит моей идеи заработка [ИДЕЯ] и предложи более реалистичную версию для старта.", "Придумай идею онлайн-сервиса с подпиской для ниши [НИША]. Опиши ценность, цену, удержание.", "Создай план продаж в Instagram/Telegram на месяц для продукта [ПРОДУКТ].", "Напиши приветственную серию из 5 сообщений для новых подписчиков/клиентов.", "Сделай калькуляцию цены на цифровой продукт [ПРОДУКТ]: затраты, ценность, рынок, итоговая цена.", "Придумай стратегию возврата клиентов, которые не купили после первого контакта.", "Напиши текст для страницы оплаты/инструкции “Как купить” (просто и понятно).", "Создай чек-лист запуска продажи в Telegram-канале от подготовки до выдачи товара.", "Придумай 10 идей лид-магнитов для ниши [НИША], которые приводят к покупке.", "Сделай план повышения доверия к новому бренду [НАЗВАНИЕ] за 30 дней.", "Напиши шаблон коммерческого предложения для услуги [УСЛУГА] под клиента [ТИП КЛИЕНТА]."], "Универсальные супер-промпты 🧠": ["Ты дизайнер в [ОБЛАСТЬ]. Дай мне пошаговый план для [ЦЕЛЬ]. Учитывай мой уровень: [УРОВЕНЬ] и ограничения: [ОГРАНИЧЕНИЯ].", "Разбей задачу [ЗАДАЧА] на максимально простые шаги. Для каждого шага укажи результат и время.", "Сделай мне чек-лист для [ПРОЦЕСС], чтобы я ничего не забыл. Раздели на “до / во время / после”.", "Проанализируй мой текст [ТЕКСТ] и улучши его: ясность, структура, убедительность. Покажи финальную версию.", "Перепиши текст [ТЕКСТ] в 3 тонах: дружелюбный, дизайнерный, продающий.", "Составь таблицу сравнения вариантов [A/B/C] по критериям [КРИТЕРИИ] и дай рекомендацию.", "Придумай 20 идей для [ЦЕЛЬ]. Отметь 3 самые быстрые, 3 самые дешёвые и 3 самые перспективные.", "Помоги сформулировать цель [ЦЕЛЬ] по SMART: конкретно, измеримо, достижимо, релевантно, по срокам.", "Сделай SWOT-анализ для [ИДЕЯ/ПРОЕКТ]: сильные, слабые, возможности, угрозы + вывод.", "Напиши инструкцию для новичка: как [ДЕЙСТВИЕ] пошагово, без сложных терминов.", "Сгенерируй шаблон сообщения для ситуации [СИТУАЦИЯ]. Сделай 3 варианта: короткий, нейтральный, подробный.", "Проверь мою идею [ИДЕЯ] как критик: найди слабые места, риски и как их исправить.", "Сделай мозговой штурм: 30 идей для [ТЕМА], затем выбери топ-5 и объясни почему.", "Преврати хаотичные заметки в структурированный план: [ЗАМЕТКИ].", "Напиши краткое резюме этого текста в 5 пунктах: [ТЕКСТ].", "Составь список вопросов, которые нужно задать перед началом [ПРОЕКТ/ПОКУПКА/РЕШЕНИЕ].", "Помоги подготовить аргументы для разговора на тему [ТЕМА]. Дай доводы за, против и нейтральную позицию.", "Создай шаблон ежедневного плана, который поможет быть продуктивным при ограниченном времени [ЧАСЫ В ДЕНЬ].", "Придумай систему привычек для цели [ЦЕЛЬ]. Маленькие шаги, триггеры, награды, отслеживание.", "Сделай из этой идеи готовый промпт, который я смогу использовать повторно: [ИДЕЯ]."], "ИИ, чат-боты и промптинг 🤖✨": ["Улучши мой промпт, чтобы ИИ давал более точный и полезный ответ: [ПРОМПТ]. Объясни, что улучшено.", "Создай системный промпт для ИИ-ассистента по теме [ТЕМА]. Включи роль, стиль, ограничения и формат ответа.", "Напиши промпт для ИИ, который будет критиковать мою идею и находить слабые места: [ИДЕЯ].", "Сделай промпт для ИИ-редактора: улучшать тексты, сохраняя смысл и стиль автора.", "Создай промпт для генерации идей в нише [НИША] по критериям: новизна, простота, польза.", "Напиши промпт для ИИ, который превращает цель в план на неделю с задачами по дням.", "Сделай промпт для ИИ-учителя: объяснять тему [ТЕМА] по шагам и задавать проверочные вопросы.", "Создай промпт для ИИ-маркетолога: анализировать продукт [ПРОДУКТ] и предлагать офферы.", "Напиши промпт для ИИ-разработчика: писать код по ТЗ, объяснять решения и указывать риски.", "Сделай универсальный промпт-шаблон: роль + контекст + задача + ограничения + формат ответа."], "Полезные универсальные 🧠": ["Составь план решения проблемы [ПРОБЛЕМА] с 3 вариантами: быстрый, оптимальный, долгосрочный.", "Помоги мне превратить идею [ИДЕЯ] в понятный проект: цель, аудитория, шаги, MVP.", "Сделай список из 20 полезных вопросов, которые я должен задать себе перед стартом [ДЕЛО].", "Напиши структурированный бриф для проекта [ПРОЕКТ], чтобы я мог передать его исполнителю.", "Создай шаблон личной базы знаний: как хранить идеи, заметки, промпты и ссылки.", "Помоги спланировать контент/проект на месяц с учётом моей занятости: [РАСПИСАНИЕ].", "Сделай анализ рисков для плана [ПЛАН] и предложи как их снизить.", "Напиши вежливое и чёткое сообщение для ситуации [СИТУАЦИЯ].", "Составь пошаговый чек-лист переезда/запуска/подготовки к [СОБЫТИЕ].", "Придумай 15 идей, как использовать ИИ в повседневной жизни для экономии времени."]};
+    const CATS = ["Игры 🎮", "Сайты и приложения 💻", "Telegram-боты и автоматизация 🤖", "Дизайн, фото и видео 🎨", "Учёба и карьера 📚", "Бизнес и заработок 💰", "Универсальные супер-промпты 🧠", "ИИ, чат-боты и промптинг 🤖✨", "Полезные универсальные 🧠"];
+    const ACCESS_CODES = (window.PROMPTVAULT_CODES || ["VAULT-DEMO-2026"]).map(c=>String(c).trim().toUpperCase());
+    let activeCat = 'Все'; let query = '';
+    function getAccessCodes(){ const extra=(window.PROMPTVAULT_CODES||[]).map(c=>String(c).trim().toUpperCase()); return Array.from(new Set([...ACCESS_CODES,...extra])); }
+    function allItems(){ const out=[]; for(const cat of CATS){ (DATA[cat]||[]).forEach((p,i)=>out.push({cat,p,i:i+1})); } return out; }
+    function escHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function renderTabs(){ const tabs=document.getElementById('promptTabs'); const cats=['Все',...CATS]; tabs.innerHTML=cats.map(c=>`<button class="tab ${c===activeCat?'active':''}" data-cat="${c}">${c}</button>`).join(''); tabs.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{activeCat=btn.dataset.cat; renderLibrary();})); }
+    function renderLibrary(){
+      renderTabs();
+      const q=query.trim().toLowerCase();
+      let items=allItems();
+      if(activeCat!=='Все') items=items.filter(x=>x.cat===activeCat);
+      if(q) items=items.filter(x=>x.p.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q));
+      document.getElementById('promptCount').textContent=`Показано: ${items.length}`;
+      const list=document.getElementById('promptList');
+      list.innerHTML=items.map((x,idx)=>`<div class="prompt-card"><div class="prompt-top"><span class="prompt-cat">${x.cat}</span><span class="prompt-num">#${idx+1}</span></div><p class="prompt-text">${escHtml(x.p)}</p><button class="copy-prompt" data-text="${encodeURIComponent(x.p)}">Скопировать</button></div>`).join('');
+      list.querySelectorAll('.copy-prompt').forEach(btn=>btn.addEventListener('click', async ()=>{ const text=decodeURIComponent(btn.dataset.text); try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}document.body.removeChild(ta);} const old=btn.textContent; btn.textContent='Скопировано!'; setTimeout(()=>btn.textContent=old,1200); }));
+    }
+    function openLibrary(code){ document.getElementById('accessGate').style.display='none'; document.getElementById('libraryApp').style.display='block'; document.getElementById('activeCodeLabel').textContent=code? '('+code+')':''; renderLibrary(); }
+    function lockLibrary(){ try{localStorage.removeItem('promptvault_access');}catch(e){} document.getElementById('libraryApp').style.display='none'; document.getElementById('accessGate').style.display='block'; document.getElementById('accessCodeInput').value=''; }
+    document.getElementById('accessUnlockBtn').addEventListener('click', ()=>{
+      const v=(document.getElementById('accessCodeInput').value||'').trim().toUpperCase();
+      if(v && getAccessCodes().includes(v)){
+        try{localStorage.setItem('promptvault_access',v);}catch(e){}
+        document.getElementById('accessErr').textContent='';
+        openLibrary(v);
+      } else {
+        document.getElementById('accessErr').textContent='Неверный или неактивный код. Если вы оплатили — напишите в Telegram, вам отправят код.';
+      }
+    });
+    document.getElementById('accessCodeInput').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('accessUnlockBtn').click(); });
+    document.getElementById('lockBtn').addEventListener('click', lockLibrary);
+    document.getElementById('promptSearch').addEventListener('input', e=>{ query=e.target.value; renderLibrary(); });
+    try{ const saved=(localStorage.getItem('promptvault_access')||'').toUpperCase(); if(saved && getAccessCodes().includes(saved)) openLibrary(saved); }catch(e){}
+  </script>
+</body>
+</html>
